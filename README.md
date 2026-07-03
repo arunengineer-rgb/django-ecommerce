@@ -40,6 +40,21 @@ A full-stack e-commerce web application built with Django. The platform provides
 
 # 📸 Screenshots
 
+## 📝 Create Account
+
+<img width="1352" height="722" alt="image" src="https://github.com/user-attachments/assets/2fe7c4a1-98f3-4879-92ff-af7aed063408" />
+
+
+---
+
+## 🔐 Sign In
+
+<img width="1351" height="724" alt="image" src="https://github.com/user-attachments/assets/cfdeff2f-1e1a-4423-bfd4-5f1963e89ba6" />
+
+
+---
+
+
 ## 🏠 Home Page
 
 <img width="1339" height="676" alt="image" src="https://github.com/user-attachments/assets/d0ea1909-4057-4682-9d8d-e3b6ef9a5aea" />
