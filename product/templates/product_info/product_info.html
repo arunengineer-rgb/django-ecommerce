@@ -1,0 +1,66 @@
+{% extends 'base2.html' %}
+
+{% block title %}{% if edit_product %}Edit Product{% else %}Add Product{% endif %}{% endblock %}
+
+{% block content %}
+
+<div class="flex-page">
+
+    <div class="flex-page-header page-header">
+        <div>
+            <div class="page-title">{% if edit_product %}Edit Product{% else %}Add Product{% endif %}</div>
+            <div class="page-subtitle">{% if edit_product %}Update the details for this listing.{% else %}Fill in the details to list a new item.{% endif %}</div>
+        </div>
+    </div>
+
+    <div class="flex-page-body">
+        <form class="form-card" action="{% if edit_product %}{% url 'seller:add_product_link' %}{% else %}{% url 'seller:product_info_link' %}{% endif %}" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="update_product_identifier" value="{{ edit_product.id }}">
+
+            <div class="form-group">
+                <label for="product_name">Product Name</label>
+                <input name="product_name" id="product_name" type="text" placeholder="Product name" value="{{ edit_product.product_name }}">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea name="description" id="description" placeholder="Description...">{{ edit_product.description }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="price">Price</label>
+                <input type="text" id="price" name="price" placeholder="Price" value="{{ edit_product.price }}">
+            </div>
+
+            <div class="form-group">
+                <label for="stock">Stock</label>
+                <input type="text" id="stock" name="item_stock" placeholder="Stock" value="{{ edit_product.item_stock }}">
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select name="category" id="category">
+                    <option value="Fashion" {% if edit_product.category == "Fashion" %}selected{% endif %}>Fashion</option>
+                    <option value="Electronics" {% if edit_product.category == "Electronics" %}selected{% endif %}>Electronics</option>
+                    <option value="Home" {% if edit_product.category == "Home" %}selected{% endif %}>Home</option>
+                    <option value="Beauty" {% if edit_product.category == "Beauty" %}selected{% endif %}>Beauty</option>
+                    <option value="Sports" {% if edit_product.category == "Sports" %}selected{% endif %}>Sports</option>
+                    <option value="Books" {% if edit_product.category == "Books" %}selected{% endif %}>Books</option>
+                    <option value="Toys" {% if edit_product.category == "Toys" %}selected{% endif %}>Toys</option>
+                    <option value="Others" {% if edit_product.category == "Others" %}selected{% endif %}>Others</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="upload_image">Upload Image</label>
+                <input name="upload_image" type="file" accept="image/*" id="upload_image">
+            </div>
+
+            <input type="submit" value="{% if edit_product %}Save Changes{% else %}Save Product{% endif %}" class="btn-flat">
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

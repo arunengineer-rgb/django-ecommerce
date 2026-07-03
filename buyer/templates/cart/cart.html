@@ -1,0 +1,321 @@
+{% extends 'buyer_base.html' %}
+
+{% block title %}
+    Cart
+{% endblock %}
+
+{% block heading %}
+    Shopping Cart
+{% endblock %}
+
+{% block content %}
+    {% load humanize %}
+
+    {% if not cart_product %}
+        <div style="margin-top: 30vh; display: flex; flex-direction: column; align-items: center;" class="empty-cart">
+            <p>Your cart is empty</p>
+            <a href="{% url 'home_link' %}" class="btn-primary">Buy More</a>
+        </div>
+    {% else %}
+
+    <style>
+        .cart-wrap {
+            display: flex;
+            flex-direction: column;
+            margin-top: 24px;
+            padding-bottom: 110px;
+        }
+
+        .cart-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            padding: 16px;
+        }
+
+        .cart-img {
+            width: 90px;
+            height: 90px;
+            flex-shrink: 0;
+            border: 1px solid var(--border);
+        }
+        .cart-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .cart-info { flex: 1; min-width: 0; }
+
+        .cart-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            margin: 0 0 6px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cart-price {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin: 0 0 8px 0;
+        }
+        .cart-price strong { color: var(--text); }
+
+        .stock-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+        .stock-instock { background-color: #1c9c47; }
+        .stock-limited { background-color: #e08a00; }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            column-gap: 14px;
+            width: fit-content;
+        }
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border);
+            background-color: var(--surface);
+            color: var(--primary);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .qty-btn:hover {
+            background-color: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+        .qty-value {
+            font-size: 15px;
+            font-weight: 600;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .cart-remove { flex-shrink: 0; }
+        .remove-btn {
+            display: flex;
+            align-items: center;
+            column-gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #d02929;
+            border: 1px solid #d02929;
+            padding: 8px 12px;
+        }
+        .remove-btn:hover {
+            background-color: #d02929;
+            color: #ffffff;
+        }
+
+        .checkout-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            background-color: var(--surface);
+            border-top: 1px solid var(--border);
+            z-index: 90;
+        }
+        .checkout-bar-inner {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .checkout-total {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0;
+        }
+        .checkout-form { flex-shrink: 0; }
+        .checkout-btn {
+            height: 44px;
+            padding: 0 28px;
+            font-size: 14px;
+            font-weight: 700;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+        }
+        .checkout-btn:hover { background-color: var(--primary-dark); }
+
+        .empty-cart p {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        @media (max-width: 600px) {
+            .cart-card { flex-wrap: wrap; }
+            .cart-remove { margin-left: 110px; }
+            .checkout-bar-inner { flex-direction: column; align-items: stretch; }
+            .checkout-btn { width: 100%; }
+        }
+    </style>
+
+    <!-- Fixed bottom checkout bar -->
+    <div class="checkout-bar">
+        <div class="checkout-bar-inner">
+            <h2 class="checkout-total" id="total">Total : ${{ total|intcomma }}</h2>
+            <form class="checkout-form" method="POST" action="{% url 'success_link' %}">
+                {% csrf_token %}
+                <button type="submit" class="checkout-btn">Proceed to Checkout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cart items -->
+    <div class="cart-wrap">
+        {% for i in cart_product %}
+            <div class="cart-card">
+
+                <div class="cart-img">
+                    <img src="{{ i.product.upload_image.url }}" alt="{{ i.product.product_name }}">
+                </div>
+
+                <div class="cart-info">
+                    <h3 class="cart-title">{{ i.product.product_name }}</h3>
+                    <p class="cart-price">Price: <strong>${{ i.product.price|intcomma }}</strong></p>
+
+                    {% if i.product.item_stock == i.qty %}
+                        <span class="stock-badge stock-limited indicator" data-id="{{ i.product.id }}">Limited Stock : {{ i.qty }}</span>
+                    {% else %}
+                        <span class="stock-badge stock-instock indicator" data-id="{{ i.product.id }}">In Stock</span>
+                    {% endif %}
+
+                    <div class="qty-control">
+                        <button
+                            class="qty-btn decrement"
+                            data-category="{{ i.product.category }}"
+                            data-id="{{ i.product.id }}"
+                            data-stock="{{ i.product.item_stock }}">
+                            -
+                        </button>
+                        <span id="{{ i.product.id }}" class="qty-value">{{ i.qty }}</span>
+                        <button
+                            class="qty-btn increment"
+                            data-category="{{ i.product.category }}"
+                            data-id="{{ i.product.id }}"
+                            data-stock="{{ i.product.item_stock }}">
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <div class="cart-remove">
+                    <a href="{% url 'delete_link' i.product.id %}" class="remove-btn">
+                        <i class="bi bi-trash3"></i> Remove
+                    </a>
+                </div>
+
+            </div>
+        {% endfor %}
+
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+        <script type="text/javascript">
+            async function send(productId, category, count) {
+                const csrf = document.querySelector('[name="csrfmiddlewaretoken"]').value;
+                response = await fetch("/customer/" + "categories/" + category.toLowerCase() + "/" + productId + "/", {
+                    method: 'POST',
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrf
+                    },
+                    body: JSON.stringify({ 'count': count })
+                })
+                const data = await response.json()
+                console.log(data.message)
+
+            }
+            async function update_total() {
+                const response = await fetch("/customer/" + "cart-data");
+                const data = await response.json();
+                const total = document.getElementById('total');
+                total.textContent = 'Total : ' + "$" + data.total.toLocaleString();
+            }
+
+
+
+            // Decrement buttons
+            let decrement_buttons = document.querySelectorAll('.decrement');
+            for (let i = 0; i < decrement_buttons.length; i++) {
+                decrement_buttons[i].onclick = async function () {
+                    let button_id = this.dataset.id;
+                    let category_id = this.dataset.category;
+                    let qty = document.getElementById(button_id);
+                    let count = Number(qty.textContent);
+                    let stock = Number(this.dataset.stock);
+                    if (count <= stock) {
+                        let indicator = document.querySelector('.indicator[data-id="' + button_id + '"]');
+                        indicator.textContent = 'In Stock';
+                        indicator.classList.remove('stock-limited');
+                        indicator.classList.add('stock-instock');
+                    }
+                    if (count > 1) {
+                        count = count - 1;
+                        qty.textContent = count;
+                        await send(button_id, category_id, count);
+                        await update_total()
+                    }
+
+                };
+            }
+
+            // Increment buttons
+            let increment_buttons = document.querySelectorAll('.increment');
+            for (let i = 0; i < increment_buttons.length; i++) {
+                increment_buttons[i].onclick = async function () {
+                    let button_id = this.dataset.id;
+                    let category_id = this.dataset.category;
+                    let stock = Number(this.dataset.stock);
+                    let qty = document.getElementById(button_id);
+                    let count = Number(qty.textContent);
+                    if (count >= stock) {
+                        return;
+                    }
+                    count = count + 1;
+                    if (count == stock) {
+                        let indicator = document.querySelector('.indicator[data-id="' + button_id + '"]');
+                        indicator.textContent = 'Limited Stock : ' + count;
+                        indicator.classList.remove('stock-instock');
+                        indicator.classList.add('stock-limited');
+                    }
+                    qty.textContent = count;
+                    await send(button_id, category_id, count);
+                    await update_total()
+
+
+                };
+
+            }
+        </script>
+
+    </div>
+    {% endif %}
+
+{% endblock %}

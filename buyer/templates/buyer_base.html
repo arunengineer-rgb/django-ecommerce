@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} | Zoya </title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #001aff;
+            --primary-dark: #0012b8;
+            --primary-light: #e6e9ff;
+            --accent: #1c7c54;
+            --bg: #e9ebf2;
+            --surface: #ffffff;
+            --text: #16181f;
+            --text-muted: #6b7280;
+            --border: #e2e4ea;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            padding-top: 70px;
+            padding-bottom: 60px;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        h1, h2, h3 { font-weight: 600; margin: 0; }
+
+        table, td {
+            border: 1px solid var(--border);
+            border-collapse: collapse;
+            width: 100%;
+            table-layout: fixed;
+            text-align: center;
+        }
+        td { padding: 10px; color: var(--text); }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar-inner {
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            column-gap: 10px;
+        }
+
+        #menu-btn {
+            background-color: var(--surface);
+            border: none;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--primary);
+        }
+        #menu-btn:hover { background-color: var(--primary-light); }
+        #menu-btn i { font-size: 24px; }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Sidebar */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: -260px;
+            width: 260px;
+            height: 100%;
+            background-color: var(--surface);
+            border-right: 1px solid var(--border);
+            z-index: 150;
+            transition: left 0.2s ease;
+            padding-top: 70px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            column-gap: 12px;
+            padding: 14px 20px;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+        }
+        .sidebar-link i { font-size: 17px; color: var(--primary); width: 18px; }
+        .sidebar-link:hover {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 140;
+        }
+
+        /* Shared layout */
+        .container-x {
+            padding: 0 20px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 32px 0 14px;
+            color: var(--text);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-primary:hover { background-color: var(--primary-dark); }
+
+        /* Search */
+        .search-form {
+            display: flex;
+            width: 100%;
+            max-width: 420px;
+        }
+        .search-form input[type="text"] {
+            flex: 1;
+            height: 40px;
+            border: 1px solid var(--border);
+            border-right: none;
+            padding: 0 14px;
+            font-size: 14px;
+            outline: none;
+            background-color: var(--surface);
+            color: var(--text);
+        }
+        .search-form input[type="text"]:focus { border-color: var(--primary); }
+        .search-form input[type="submit"] {
+            width: 46px;
+            border: none;
+            background-color: var(--primary);
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        .search-form input[type="submit"]:hover { background-color: var(--primary-dark); }
+
+        /* Messages */
+        .messages-wrap {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 14px 20px 0;
+        }
+        .messages-wrap .alert {
+            background-color: rgb(0, 85, 0);
+            color: white;
+            border: 0px solid var(--primary);
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Product grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .product-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 4px rgba(16, 24, 40, 0.06);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+        .product-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 26, 255, 0.1);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            border-bottom: 1px solid var(--border);
+            background-color: var(--bg);
+        }
+
+        .product-info { padding: 14px; }
+
+        .product-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-price {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        @media (max-width: 480px) {
+            .navbar-inner { padding: 8px 14px; }
+            .container-x { padding: 0 14px; }
+            .brand { font-size: 20px; }
+        }
+    </style>
+
+    {% block extra_style %}{% endblock %}
+</head>
+
+<body>
+
+    <div class="navbar">
+        <div class="navbar-inner">
+            <div class="navbar-left">
+                <button id="menu-btn" type="button" aria-label="Menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="brand">{% block heading %}Zobhy{% endblock %}</h1>
+            </div>
+
+            {% block search %}{% endblock %}
+
+            {% block right_nav %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <a href="{% url 'home_link' %}" class="sidebar-link"><i class="bi bi-house-door"></i> Home</a>
+        <a href="{% url 'cart_link' %}" class="sidebar-link"><i class="bi bi-cart3"></i> Cart</a>
+        <a href="{% url 'my_orders_link' %}" class="sidebar-link"><i class="bi bi-box-seam"></i> Orders</a>
+        <a href="{% url 'logout_link' %}" class="sidebar-link"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </div>
+
+    <div id="overlay"></div>
+
+    {% if messages %}
+    <div class="messages-wrap">
+        {% for i in messages %}
+        <div class="alert">{{ i }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="container-x">
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+
+        document.getElementById("menu-btn").onclick = function () {
+            const isOpen = sidebar.style.left === "0px";
+            sidebar.style.left = isOpen ? "-260px" : "0px";
+            overlay.style.display = isOpen ? "none" : "block";
+        };
+
+        overlay.onclick = function () {
+            sidebar.style.left = "-260px";
+            overlay.style.display = "none";
+        };
+    </script>
+</body>
+
+</html>

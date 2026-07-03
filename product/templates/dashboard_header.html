@@ -1,0 +1,23 @@
+<div class="topbar">
+    <div class="topbar-inner">
+        <div class="topbar-brand">
+            <img src="{{ logo.shop_logo.url }}" alt="{{ seller_name.store_name }} logo">
+            <h1>{{ seller_name.store_name }}</h1>
+        </div>
+        <div class="topbar-user">
+            <i class="bi bi-person-circle"></i>
+            <h3>{{ seller_name.user_name }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="sidebar">
+    <div class="sidebar-nav">
+        <a href="{% url 'seller:dashboard_link' %}" class="sidebar-link"><i class="bi bi-grid"></i> <span>Dashboard</span></a>
+        <a href="{% url 'seller:add_product_link' %}" class="sidebar-link"><i class="bi bi-box-seam"></i> <span>Products</span></a>
+        <a href="{% url 'seller:product_info_link' %}" class="sidebar-link"><i class="bi bi-plus-square"></i> <span>Add Product</span></a>
+        <a href="{% url 'seller:orders_link' %}" class="sidebar-link"><i class="bi bi-truck"></i> <span>Orders</span></a>
+        <a href="{% url 'seller:settings_link' %}" class="sidebar-link"><i class="bi bi-gear"></i> <span>Profile Setting</span></a>
+        <a href="{% url 'seller:logout_link' %}" class="sidebar-link"><i class="bi bi-box-arrow-right"></i> <span>Logout</span></a>
+    </div>
+</div>

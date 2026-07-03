@@ -1,0 +1,310 @@
+{% extends 'buyer_base.html' %}
+{% block title %}
+    {{ product.product_name }}
+{% endblock %}
+{% block heading %}
+    Product Detail
+{% endblock %}
+{% block content %}
+
+<style>
+    .detail-page {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .top-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 24px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        column-gap: 6px;
+        height: 38px;
+        padding: 0 16px;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .back-btn i { font-size: 15px; }
+
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        column-gap: 8px;
+        margin-top: 14px;
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+    .breadcrumb a { color: var(--text-muted); }
+    .breadcrumb a:hover { color: var(--primary); }
+    .breadcrumb .current {
+        color: var(--text);
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 220px;
+    }
+
+    .cart-nav-link {
+        display: inline-flex;
+        align-items: center;
+        column-gap: 6px;
+        height: 38px;
+        padding: 0 16px;
+        background-color: var(--primary);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .cart-nav-link:hover { background-color: var(--primary-dark); }
+    .cart-nav-link i { font-size: 15px; }
+
+    .detail-card {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 32px;
+        margin-top: 20px;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 4px rgba(16, 24, 40, 0.06);
+        padding: 28px;
+        flex-wrap: wrap;
+    }
+
+    .detail-img {
+        width: 340px;
+        max-width: 100%;
+        border: 1px solid var(--border);
+        flex-shrink: 0;
+    }
+    .detail-img img {
+        width: 100%;
+        display: block;
+    }
+
+    .detail-info {
+        max-width: 380px;
+        flex: 1;
+        min-width: 240px;
+    }
+
+    .detail-name {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .detail-desc {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--text-muted);
+        margin-bottom: 14px;
+        line-height: 1.5;
+    }
+
+    .detail-price {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 14px;
+    }
+
+    .stock-line {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        padding: 5px 12px;
+        color: #ffffff;
+        margin-bottom: 22px;
+    }
+    .stock-line.in-stock { background-color: #1c9c47; }
+    .stock-line.limited { background-color: #e08a00; }
+
+    #counter {
+        align-items: center;
+        column-gap: 14px;
+        margin-bottom: 22px;
+    }
+    #counter button {
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--border);
+        background-color: var(--surface);
+        color: var(--primary);
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    #counter button:hover {
+        background-color: var(--primary);
+        color: #ffffff;
+        border-color: var(--primary);
+    }
+    #value {
+        font-size: 16px;
+        font-weight: 700;
+        min-width: 22px;
+        text-align: center;
+    }
+
+    #addbtn {
+        height: 46px;
+        width: 100%;
+        max-width: 260px;
+        background-color: var(--primary);
+        color: #ffffff;
+        border: none;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    #addbtn:hover { background-color: var(--primary-dark); }
+
+    @media (max-width: 600px) {
+        .detail-card { padding: 18px; gap: 20px; }
+        .detail-img { width: 100%; }
+    }
+</style>
+
+<div class="detail-page">
+
+<div class="top-nav">
+    <button type="button" class="back-btn" onclick="history.back()"><i class="bi bi-arrow-left"></i> Back</button>
+    <a href="{% url 'cart_link' %}" class="cart-nav-link"><i class="bi bi-cart3"></i> View Cart</a>
+</div>
+
+<div class="breadcrumb">
+    <a href="{% url 'home_link' %}">Home</a>
+    <span>/</span>
+    <a href="{% url 'category_link' categories|lower %}">{{ categories }}</a>
+    <span>/</span>
+    <span class="current">{{ product.product_name }}</span>
+</div>
+
+<div class="detail-card">
+    <div class="detail-img">
+        <img src="{{ product.upload_image.url }}" alt="{{ product.product_name }}">
+    </div>
+
+    <div class="detail-info">
+        <h1 class="detail-name">{{ product.product_name }}</h1>
+        <p class="detail-desc">{{ product.description }}</p>
+        <div class="detail-price">${{ product.price }}</div>
+
+        {% if product.item_stock == cart_count.qty %}
+            <div class="stock-line limited indicator" data-id="{{ product.id }}">Limited Stock : {{ cart_count.qty }}</div>
+        {% else %}
+            <div class="stock-line in-stock indicator" data-id="{{ product.id }}">In Stock</div>
+        {% endif %}
+
+        <div style="{% if cart_count is None %} display: none; {% else %} display: flex; {% endif %}" id="counter">
+            <button id="minus">-</button>
+            <span id="value">
+                {% if cart_count is None %}
+                    1
+                {% else %}
+                    {{ cart_count.qty }}
+                {% endif %}
+            </span>
+            <button id="plus">+</button>
+        </div>
+
+        <button style="{% if cart_count is None %} display: block; {% else %} display: none; {% endif %}" id="addbtn">Add to Cart</button>
+
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+        <script type="text/javascript">
+                let count = {% if cart_count is None %}1{% else %}{{cart_count.qty}}{% endif %};
+                let stock = {{product.item_stock}};
+                let button_id = "{{product.id}}";
+                let in_cart = {% if cart_count is None %}false{% else %}true{% endif %};
+
+                addbtn.onclick=function(){
+                    in_cart = true;
+                    addbtn.style.display='none';
+                    counter.style.display='flex';
+                    count = 1;
+                    document.getElementById('value').textContent = count;
+                    const csrf=document.querySelector("[name='csrfmiddlewaretoken']").value;
+                    fetch("{% url 'product_detail_link' categories|lower product.id %}",{ method:'POST',headers:{"Content-Type": "application/json","X-CSRFToken":csrf},body:JSON.stringify({'count':count})})
+                    .then(response => response.json())
+                    .then(data => console.log(data.message))
+                };
+
+                document.getElementById('plus').onclick=function(){
+                    count = count + 1;
+                    document.getElementById('value').textContent = count;
+                    if (count > stock) {
+                        count = count - 1;
+                        document.getElementById('value').textContent = count;
+                        return;
+                    } else if (count == stock) {
+                        let indicator = document.querySelector('.indicator[data-id="' + button_id + '"]');
+                        indicator.textContent = 'Limited Stock : ' + count;
+                        indicator.classList.remove('in-stock');
+                        indicator.classList.add('limited');
+                    } else if (count < stock) {
+                        let indicator = document.querySelector('.indicator[data-id="' + button_id + '"]');
+                        indicator.textContent = 'In Stock';
+                        indicator.classList.remove('limited');
+                        indicator.classList.add('in-stock');
+                    }
+                    const csrf=document.querySelector("[name='csrfmiddlewaretoken']").value;
+                    fetch("{% url 'product_detail_link' categories|lower product.id %}",{ method:'POST',headers:{"Content-Type": "application/json","X-CSRFToken":csrf},body:JSON.stringify({'count':count})})
+                    .then(response => response.json())
+                    .then(data => console.log(data.message))
+                };
+
+                document.getElementById('minus').onclick=function(){
+                    if (count <= 1) {
+                        in_cart = false;
+                        count = 1;
+                        addbtn.style.display='block';
+                        counter.style.display='none';
+                        document.getElementById('value').textContent = 1;
+                        const csrf=document.querySelector("[name='csrfmiddlewaretoken']").value;
+                        fetch("{% url 'product_detail_link' categories|lower product.id %}",{ method:'POST',headers:{"Content-Type": "application/json","X-CSRFToken":csrf},body:JSON.stringify({'count':0})})
+                        .then(response => response.json())
+                        .then(data => console.log(data.message))
+                        return;
+                    };
+                    count = count - 1;
+                    document.getElementById('value').textContent = count;
+                    if (count < stock) {
+                        let indicator = document.querySelector('.indicator[data-id="' + button_id + '"]');
+                        indicator.textContent = 'In Stock';
+                        indicator.classList.remove('limited');
+                        indicator.classList.add('in-stock');
+                    } else if (count == stock) {
+                        let indicator = document.querySelector('.indicator[data-id="' + button_id + '"]');
+                        indicator.textContent = 'Limited Stock : ' + count;
+                        indicator.classList.remove('in-stock');
+                        indicator.classList.add('limited');
+                    }
+                    const csrf=document.querySelector("[name='csrfmiddlewaretoken']").value;
+                    fetch("{% url 'product_detail_link' categories|lower product.id %}",{ method:'POST',headers:{"Content-Type": "application/json","X-CSRFToken":csrf},body:JSON.stringify({'count':count})})
+                    .then(response => response.json())
+                    .then(data => console.log(data.message))
+                };
+        </script>
+    </div>
+</div>
+
+</div>
+{% endblock %}

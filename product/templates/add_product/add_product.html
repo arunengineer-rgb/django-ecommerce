@@ -1,0 +1,91 @@
+{% extends 'base2.html' %}
+
+{% block title %}Products{% endblock %}
+
+{% block content %}
+
+<style>
+    .action-link {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 0px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 0px solid transparent;
+        margin-right: 6px;
+    }
+
+    .action-link.edit {
+        color: #ffffff;
+        background: #001aff;
+        border-color: #1d4ed8;
+    }
+    .action-link.edit:hover {
+        background: #0044ff;
+        color: #ffffff;
+    }
+
+    .action-link.delete {
+        color: #ffffff;
+        background: #a80000;
+        border-color: #b91c1c;
+    }
+    .action-link.delete:hover {
+        background: #ff0000;
+        color: #ffffff;
+    }
+</style>
+
+<div class="page-header">
+    <div>
+        <div class="page-title">Products</div>
+        <div class="page-subtitle">Manage everything you have listed in your store.</div>
+    </div>
+</div>
+
+<div class="toolbar">
+    <form class="search-form" method="get">
+        <input type="text" name="search" placeholder="Search products..." value="{{ request.GET.search }}">
+        <input type="submit" value="Search">
+    </form>
+    <a href="{% url 'seller:product_info_link' %}" class="btn-flat"><i class="bi bi-plus-lg"></i> Add Product</a>
+</div>
+
+<div class="table-wrap">
+    <table class="data-table">
+        <tr>
+            <th>S.No</th>
+            <th>Image</th>
+            <th>Product Name</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Action</th>
+        </tr>
+        {% for i in all_save_product %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>
+                {% if i.upload_image %}
+                <img src="{{ i.upload_image.url }}" alt="{{ i.product_name }}">
+                {% endif %}
+            </td>
+            <td>{{ i.product_name }}</td>
+            <td>${{ i.price }}</td>
+            <td>{{ i.item_stock }}</td>
+            <td>
+                <a style="text-decoration:none;" href="{% url 'seller:product_update_link' i.id %}" class="action-link edit">Edit</a>
+                <a style="text-decoration:none;" href="{% url 'seller:delete_link' i.id %}" class="action-link delete">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">
+                <div class="empty-state">No products found. Add your first product to get started.</div>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

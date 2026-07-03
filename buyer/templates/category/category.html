@@ -1,0 +1,55 @@
+{% extends 'buyer_base.html' %}
+{% load humanize %}
+
+{% block title %}
+    {{ categories }}
+{% endblock %}
+{% block heading %}
+    {{ categories }}
+{% endblock %}
+
+{% block search %}
+    <form method="get" class="search-form">
+        <input type="text" placeholder="Search Products..." name="search" value="{{ request.GET.search }}">
+        <input type="submit" value="">
+    </form>
+{% endblock %}
+
+{% block content %}
+
+    <div class="product-grid category-grid">
+        {% for i in products %}
+            <a href="{% url 'product_detail_link' i.category|lower i.id %}" class="product-card">
+                <img src="{{ i.upload_image.url }}" alt="{{ i.product_name }}">
+                <div class="product-info">
+                    <div class="product-name">{{ i.product_name }}</div>
+                    <div class="product-desc">{{ i.description }}</div>
+                    <div class="product-price">${{ i.price|intcomma }}</div>
+                </div>
+            </a>
+        {% empty %}
+            <p class="empty-note">No products found{% if request.GET.search %} for "{{ request.GET.search }}"{% endif %}.</p>
+        {% endfor %}
+    </div>
+
+{% endblock %}
+
+{% block extra_style %}
+<style>
+    .category-grid { margin-top: 30px; }
+
+    .product-card { color: inherit; height: 100%; }
+    .product-desc {
+        font-size: 13px;
+        color: var(--text-muted);
+        height: 34px;
+        overflow: hidden;
+        margin-bottom: 6px;
+    }
+    .empty-note {
+        color: var(--text-muted);
+        font-size: 14px;
+        grid-column: 1 / -1;
+    }
+</style>
+{% endblock %}

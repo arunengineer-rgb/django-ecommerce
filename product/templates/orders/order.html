@@ -1,0 +1,88 @@
+{% extends 'base2.html' %}
+
+{% block title %}Orders{% endblock %}
+
+{% block content %}
+
+<style>
+    .status-select {
+        background: #111111;
+        border: 0px solid #2a2a2a;
+        color: #9ca3af;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 6px 10px;
+        border-radius: 0px;
+        cursor: pointer;
+        outline: none;
+    }
+
+    .status-select.status-placed {
+        color: #d1d5db;
+        border-color: #000000;
+    }
+
+    .status-select.status-shipped {
+        color: #ffffff;
+        border-color: #1d4ed8;
+        background: #001aff;
+    }
+
+    .status-select.status-delivered {
+        color: #ffffff;
+        border-color: #15803d;
+        background: #006927;
+    }
+
+    .status-select.status-cancelled {
+        color: #ffffff;
+        border-color: #b91c1c;
+        background: #a80000;
+    }
+</style>
+
+<div class="page-header">
+    <div>
+        <div class="page-title">Orders</div>
+        <div class="page-subtitle">Track and update the status of incoming orders.</div>
+    </div>
+</div>
+
+<div class="table-wrap">
+    <table class="data-table">
+        <tr>
+            <th>S.No</th>
+            <th>Order ID</th>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Status</th>
+        </tr>
+        {% for i in orders %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.order_id }}</td>
+            <td>{{ i.product_name }}</td>
+            <td>{{ i.qty }}</td>
+            <td>
+                <form method="POST" action="{% url 'seller:order_update_link' i.id %}">
+                    {% csrf_token %}
+                    <select name="status" class="status-select status-{{ i.status|lower }}" onchange="this.form.submit()">
+                        <option value="Placed" {% if i.status == "Placed" %}selected{% endif %}>Placed</option>
+                        <option value="Shipped" {% if i.status == "Shipped" %}selected{% endif %}>Shipped</option>
+                        <option value="Delivered" {% if i.status == "Delivered" %}selected{% endif %}>Delivered</option>
+                        <option value="Cancelled" {% if i.status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">
+                <div class="empty-state">No orders yet. New orders will show up here.</div>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base2.html' %}
+{% load humanize %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle">A quick overview of how your store is performing.</div>
+    </div>
+</div>
+
+<div class="stat-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#001aff; color:#ffffff;"><i class="bi bi-box-seam"></i></div>
+        <div class="stat-label">Total Products</div>
+        <div class="stat-value">{{ total_products|intcomma }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#476600; color:#ffffff;"><i class="bi bi-cart3"></i></div>
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value">{{ total_orders|intcomma }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#00662e; color:#ffffff;"><i class="bi bi-currency-dollar"></i></div>
+        <div class="stat-label">Total Sales</div>
+        <div class="stat-value">${{ revenue|intcomma }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#009bc2; color:#ffffff;"><i class="bi bi-truck"></i></div>
+        <div class="stat-label">Delivered Orders</div>
+        <div class="stat-value">{{ delivered|length|intcomma }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#a50000; color:#ffffff;"><i class="bi bi-x-lg"></i></div>
+        <div class="stat-label">Cancelled Orders</div>
+        <div class="stat-value">{{ cancelled|length|intcomma }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#5600a7; color:#ffffff;"><i class="bi bi-box-seam-fill"></i></div>
+        <div class="stat-label">Shipped Orders</div>
+        <div class="stat-value">{{ shipped|length|intcomma }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background:#d86100; color:#ffffff;"><i class="bi bi-clock"></i></div>
+        <div class="stat-label">Placed Orders</div>
+        <div class="stat-value">{{ placed|length|intcomma }}</div>
+    </div>
+
+</div>
+
+{% endblock %}

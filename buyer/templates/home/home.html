@@ -1,0 +1,194 @@
+{% extends 'buyer_base.html' %}
+{% load humanize %}
+
+{% block title %}
+    Home
+{% endblock %}
+
+{% block search %}
+    <form method="get" class="search-form">
+        <input type="text" placeholder="Search Products..." name="search" value="{{ request.GET.search }}">
+        <input type="submit" value="">
+    </form>
+{% endblock %}
+
+{% block right_nav %}
+    <div class="nav-right">
+        <a href="{% url 'cart_link' %}" class="nav-right-link">
+            <i class="bi bi-cart3"></i> Cart
+        </a>
+        <span class="nav-username">{{ user.user_name }}</span>
+    </div>
+{% endblock %}
+
+{% block content %}
+
+    {% if search_query %}
+
+        <!-- Search Results -->
+        <h2 class="section-title">Search Results for "{{ search_query }}"</h2>
+        <div class="product-grid">
+            {% for i in new %}
+                <a href="{% url 'product_detail_link' i.category|lower i.id %}" class="product-card">
+                    <img src="{{ i.upload_image.url }}" alt="{{ i.product_name }}">
+                    <div class="product-info">
+                        <div class="product-name">{{ i.product_name }}</div>
+                        <div class="product-desc">{{ i.description }}</div>
+                        <div class="product-price">${{ i.price|intcomma }}</div>
+                    </div>
+                </a>
+            {% empty %}
+                <p class="empty-note">No products found for "{{ search_query }}".</p>
+            {% endfor %}
+        </div>
+
+    {% else %}
+
+    <!-- Offer Banner -->
+    {% if offer_banner %}
+    <div class="offer-title-wrap">
+        <h1 class="offer-title">{{ offer_banner.title }}</h1>
+    </div>
+
+    <div class="banner-box">
+        <img src="{{ offer_banner.image.url }}" alt="{{ offer_banner.title }}">
+    </div>
+    {% endif %}
+
+    <!-- Categories -->
+    <h2 class="section-title">Categories</h2>
+    <div class="category-bar">
+        <a href="{% url 'category_link' 'fashion' %}" class="category-item">Fashion</a>
+        <a href="{% url 'category_link' 'electronics' %}" class="category-item">Electronics</a>
+        <a href="{% url 'category_link' 'home-living' %}" class="category-item">Home &amp; Living</a>
+        <a href="{% url 'category_link' 'sports-fitness' %}" class="category-item">Sports &amp; Fitness</a>
+        <a href="{% url 'category_link' 'beauty' %}" class="category-item">Beauty</a>
+        <a href="{% url 'category_link' 'books-stationary' %}" class="category-item">Books &amp; Stationery</a>
+        <a href="{% url 'category_link' 'toys' %}" class="category-item">Toys</a>
+    </div>
+
+    <!-- Featured Products -->
+    <h2 class="section-title">Featured Products</h2>
+    <div class="product-grid">
+        {% for i in random_five %}
+            <a href="{% url 'category_link' i.0 %}" class="product-card">
+                <img src="{{ i.1.upload_image.url }}" alt="{{ i.1.product_name }}">
+                <div class="product-info">
+                    <div class="product-name">{{ i.1.product_name }}</div>
+                    <div class="product-desc">{{ i.1.description }}</div>
+                    <div class="product-price">${{ i.1.price|intcomma }}</div>
+                </div>
+            </a>
+        {% empty %}
+            <p class="empty-note">No featured products available right now.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Latest Products -->
+    <h2 class="section-title">Latest Products</h2>
+    <div class="product-grid">
+        {% for i in new %}
+            <a href="{% url 'product_detail_link' i.category|lower i.id %}" class="product-card">
+                <img src="{{ i.upload_image.url }}" alt="{{ i.product_name }}">
+                <div class="product-info">
+                    <div class="product-name">{{ i.product_name }}</div>
+                    <div class="product-desc">{{ i.description }}</div>
+                    <div class="product-price">${{ i.price|intcomma }}</div>
+                </div>
+            </a>
+        {% empty %}
+            <p class="empty-note">No products yet — check back soon.</p>
+        {% endfor %}
+    </div>
+
+    {% endif %}
+
+{% endblock %}
+
+{% block extra_style %}
+<style>
+    .nav-right {
+        display: flex;
+        align-items: center;
+        column-gap: 20px;
+    }
+    .nav-right-link {
+        display: flex;
+        align-items: center;
+        column-gap: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+    }
+    .nav-right-link:hover { color: var(--primary); }
+    .nav-username {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    /* Offer banner */
+    .offer-title-wrap {
+        display: flex;
+        align-items: center;
+        column-gap: 10px;
+        margin-top: 10px;
+    }
+    .offer-emoji { font-size: 24px; }
+    .offer-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .banner-box {
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+        margin-top: 12px;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        overflow: hidden;
+    }
+    .banner-box img {
+        width: 100%;
+        display: block;
+    }
+
+    /* Categories */
+    .category-bar {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 10px;
+    }
+    .category-item {
+        text-align: center;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 4px rgba(16, 24, 40, 0.06);
+        color: var(--text);
+        font-weight: 600;
+        font-size: 14px;
+        padding: 14px 10px;
+    }
+    .category-item:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    /* Product card extras */
+    .product-card { color: inherit; height: 100%; }
+    .product-desc {
+        font-size: 13px;
+        color: var(--text-muted);
+        height: 34px;
+        overflow: hidden;
+        margin-bottom: 6px;
+    }
+    .empty-note {
+        color: var(--text-muted);
+        font-size: 14px;
+        grid-column: 1 / -1;
+    }
+</style>
+{% endblock %}
