@@ -142,19 +142,6 @@ manage.py
 db.sqlite3
 ```
 
----
-
-# 🎯 Future Improvements
-
-- Online Payment Gateway
-- Wishlist
-- Product Reviews
-- Email Verification
-- REST API
-- Deployment
-
----
-
 # 👨‍💻 Author
 
 **Arun R**
